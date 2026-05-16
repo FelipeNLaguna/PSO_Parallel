@@ -1,7 +1,7 @@
 # Compilador e Flags
 CC = gcc
-CFLAGS = -Wall -O3 -I./include
-LIBS = -lm
+CFLAGS = -Wall -O3 -I./include -fopenmp
+LIBS = -lm -fopenmp
 
 # Estrutura de Diretórios atualizada
 SRC_DIR = src

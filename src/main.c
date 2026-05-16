@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <omp.h>
 #include <sys/time.h>
 #include "pso.h" 
 
@@ -21,8 +22,8 @@ int main(){
     //Configura os parâmetros do PSO
     PSO_Params my_params = {
         .dimensions = 3, //x, y, z
-        .num_particles = 40,
-        .max_iter = 150,
+        .num_particles = 40000,
+        .max_iter = 15000,
         .w_max = 0.9, //Valor comum para o peso de inércia inical
         .w_min = 0.4, //Valor comum para o peso de inércia final
         .c1 = 1.5, //Valor comum para o coeficiente cognitivo
@@ -41,7 +42,7 @@ int main(){
     run_pso(my_params, sphere_function, best_position, &best_fitness);
     gettimeofday(&end, NULL); 
 
-    double time_spent = (double)(end.tv_sec - start.tv_sec) + (double)(end.tv_usec - start.tv_usec);
+    double time_spent = (double)(end.tv_sec - start.tv_sec) * 1e6 + (double)(end.tv_usec - start.tv_usec);
 
     printf("Melhor custo: %f\n", best_fitness);
     printf("Tempo de execução: %f \n", time_spent);
