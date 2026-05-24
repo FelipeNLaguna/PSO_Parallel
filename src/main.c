@@ -2,16 +2,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <math.h>
 #include <omp.h>
 #include <sys/time.h>
 #include "pso.h" 
 
+#define _USE_MATH_DEFINES
+
 //Exemplo de função objetivo: Sphere Function (mínimo global em 0)
-//Podemos usar uma mais complexa
 double sphere_function(double *pos, int dimensions){
     double sum = 0.0;
     for(int i = 0; i < dimensions; i++){
         sum += pos[i] * pos[i];
+    }
+    return sum;
+}
+
+//Rastrigin Function: altamente multimodal, testa escapa de mínimos locais
+//f(x) = 10*n + Σ(x_i² - 10*cos(2π*x_i)) — Mínimo global em (0,0,...,0) = 0
+double rastrigin_function(double *pos, int dimensions){
+    double sum = 10.0 * dimensions;
+    for(int i = 0; i < dimensions; i++){
+        sum += pos[i] * pos[i] - 10.0 * cos(2.0 * M_PI * pos[i]);
     }
     return sum;
 }
@@ -22,8 +34,8 @@ int main(){
     //Configura os parâmetros do PSO
     PSO_Params my_params = {
         .dimensions = 3, //x, y, z
-        .num_particles = 40000,
-        .max_iter = 15000,
+        .num_particles = 4000,
+        .max_iter = 1500,
         .w_max = 0.9, //Valor comum para o peso de inércia inical
         .w_min = 0.4, //Valor comum para o peso de inércia final
         .c1 = 1.5, //Valor comum para o coeficiente cognitivo
@@ -38,8 +50,8 @@ int main(){
 
     struct timeval start, end;
 
-    gettimeofday(&start, NULL); 
-    run_pso(my_params, sphere_function, best_position, &best_fitness);
+    gettimeofday(&start, NULL);
+    run_pso(my_params, rastrigin_function, best_position, &best_fitness);
     gettimeofday(&end, NULL); 
 
     double time_spent = (double)(end.tv_sec - start.tv_sec) * 1e6 + (double)(end.tv_usec - start.tv_usec);
