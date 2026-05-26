@@ -28,14 +28,27 @@ double rastrigin_function(double *pos, int dimensions){
     return sum;
 }
 
-int main(){
+int main(int argc, char *argv[]){
+    if(argc != 3){
+        fprintf(stderr, "Uso: %s <num_particles> <max_iter>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    int num_particles = atoi(argv[1]);
+    int max_iter = atoi(argv[2]);
+
+    if(num_particles <= 0 || max_iter <= 0){
+        fprintf(stderr, "Os parâmetros devem ser inteiros positivos.\n");
+        return EXIT_FAILURE;
+    }
+
     srand(time(NULL));
 
     //Configura os parâmetros do PSO
     PSO_Params my_params = {
         .dimensions = 3, //x, y, z
-        .num_particles = 4000,
-        .max_iter = 1500,
+        .num_particles = num_particles,
+        .max_iter = max_iter,
         .w_max = 0.9, //Valor comum para o peso de inércia inical
         .w_min = 0.4, //Valor comum para o peso de inércia final
         .c1 = 1.5, //Valor comum para o coeficiente cognitivo

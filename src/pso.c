@@ -22,6 +22,8 @@ static double get_random(double min, double max, unsigned int *seed){
 void run_pso(PSO_Params params, FitnessFunction check_fitness, double *out_best_pos, double *out_best_fitness){
     Particle *swarm = malloc(params.num_particles * sizeof(Particle));
     *out_best_fitness = DBL_MAX; //Inicializa o melhor fitness global com o maior valor possível
+    const double FITNESS_GOAL = 0.0; // Valor mínimo conhecido para Sphere e Rastrigin
+    const double FITNESS_EPS = 1e-12; // Tolerância para comparação de ponto flutuante
 
     //1. Inicialização do Enxame
     // [OPENMP] Paraleliza a inicialização das partículas.
@@ -60,7 +62,8 @@ void run_pso(PSO_Params params, FitnessFunction check_fitness, double *out_best_
     } // fim parallel (inicialização)
 
     //2. Loop Principal do PSO
-    for(int iter = 0; iter < params.max_iter; iter++){
+    int should_stop = (*out_best_fitness <= FITNESS_GOAL + FITNESS_EPS) ? 1 : 0;
+    for(int iter = 0; iter < params.max_iter && !should_stop; iter++){
         double current_w = params.w_max - ((params.w_max - params.w_min) / params.max_iter) * iter;
 
         // [OPENMP] Paraleliza a avaliação de fitness e atualização de pBest/gBest.
@@ -113,6 +116,10 @@ void run_pso(PSO_Params params, FitnessFunction check_fitness, double *out_best_
                 }
             }
         } // fim parallel (iteração)
+
+        if(*out_best_fitness <= FITNESS_GOAL + FITNESS_EPS){
+            should_stop = 1;
+        }
     }
 
     //4. Libera memória (sem dependências — loop simples)
