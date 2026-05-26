@@ -46,7 +46,7 @@ int main(int argc, char *argv[]){
 
     //Configura os parâmetros do PSO
     PSO_Params my_params = {
-        .dimensions = 3, //x, y, z
+        .dimensions = 25, //Quanto mais, mais desafiador
         .num_particles = num_particles,
         .max_iter = max_iter,
         .w_max = 0.9, //Valor comum para o peso de inércia inical

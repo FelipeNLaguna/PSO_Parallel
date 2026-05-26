@@ -31,11 +31,11 @@ void run_pso(PSO_Params params, FitnessFunction check_fitness, double *out_best_
     // A redução de gBest é feita com `critical` para evitar race condition.
     #pragma omp parallel
     {
-        // Semente local por thread — garante que rand_r seja thread-safe
-        unsigned int seed = (unsigned int)(omp_get_thread_num() * 1234567);
-
         #pragma omp for
         for(int i = 0; i < params.num_particles; i++){
+            // Semente determinística baseada no índice da partícula
+            unsigned int seed = (unsigned int)(i * 1234567 + 42);
+
             swarm[i].position      = malloc(params.dimensions * sizeof(double));
             swarm[i].velocity      = malloc(params.dimensions * sizeof(double));
             swarm[i].pBest_position = malloc(params.dimensions * sizeof(double));
@@ -72,8 +72,6 @@ void run_pso(PSO_Params params, FitnessFunction check_fitness, double *out_best_
         // são compartilhados entre todas as threads.
         #pragma omp parallel
         {
-            unsigned int seed = (unsigned int)(omp_get_thread_num() * 7654321 + iter);
-
             #pragma omp for
             for(int i = 0; i < params.num_particles; i++){
                 double current_fitness = check_fitness(swarm[i].position, params.dimensions);
@@ -103,6 +101,8 @@ void run_pso(PSO_Params params, FitnessFunction check_fitness, double *out_best_
             // out_best_pos é lido, não escrito aqui — sem race condition.
             #pragma omp for
             for(int i = 0; i < params.num_particles; i++){
+                // Semente determin\u00edstica baseada no \u00edndice da part\u00edcula e itera\u00e7\u00e3o
+                unsigned int seed = (unsigned int)(i * 1234567 + iter * 7654321);
                 for(int d = 0; d < params.dimensions; d++){
                     double r1 = get_random(0.0, 1.0, &seed);
                     double r2 = get_random(0.0, 1.0, &seed);

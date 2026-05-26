@@ -9,4 +9,4 @@
 ## Compilando e executando:
 
 1. Rode 'make' na raiz do diretório;
-2. O programa estará em /bin, sendo executado usando ./bin/main;
+2. O programa estará em /bin, sendo executado usando ./bin/main <num_particles> <max_iter>;
